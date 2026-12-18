@@ -1,8 +1,11 @@
 # Sortirin.
-
 **Sort your photos at your fingertips.**
 
-Sortirin. is a lightweight, fast Windows desktop application built with **Tauri v2 (Rust + HTML/CSS/JS)** for organizing large photo folders into subfolders in seconds—using single-key shortcuts (`1`–`9`), instant Undo, and local blur/duplicate detection.
+
+**sor·tir·in** `/sɔːrˈtɪr.ɪn/` • *v.* & *n.* *(Indonesian, colloquial: **sortir** "to sort" + **-in** "to do for you")*
+
+> **1.** *v.* To quickly sort, filter, and organize items into their proper place.  
+> **2.** *n.* A lightweight, offline Windows desktop application built with **Tauri v2 (Rust + HTML/CSS/JS)** for sorting large photo folders at your fingertips—using single-key shortcuts (`1`–`9`), instant Undo, and local blur/duplicate detection.
 
 ## Features
 
