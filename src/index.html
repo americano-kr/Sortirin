@@ -1,0 +1,451 @@
+<!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+  Copyright (c) 2026 Evan — Original Author of Sortirin.
+  Modified versions must retain this notice and clearly state changes from the original work.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sortirin.</title>
+  <link rel="stylesheet" href="styles/theme.css" />
+</head>
+<body>
+
+  <!-- Shared Animated Bubble Layer (Landing -> Loading -> Bokeh Background) -->
+  <div id="bubble-stage" class="bubble-stage mode-landing" aria-hidden="true">
+    <div class="bubble b-blue  b-1"></div>
+    <div class="bubble b-orange b-2"></div>
+    <div class="bubble b-mint  b-3"></div>
+    <div class="bubble b-blue  b-4"></div>
+    <div class="bubble b-mint  b-5"></div>
+    <div class="bubble b-blue  b-6"></div>
+    <div class="bubble b-orange b-7"></div>
+    <div class="bubble b-orange b-8"></div>
+  </div>
+
+  <!-- SCREEN 1: Landing Page -->
+  <section id="screen-landing" class="screen active">
+    <div class="landing-center">
+      <h1 class="brand-serif landing-title">Sortirin.</h1>
+      <p class="landing-tagline">Sort your photos at your fingertips</p>
+    </div>
+    <p class="landing-hint">Click Anywhere to Start..</p>
+  </section>
+
+  <!-- SCREEN 2: Loading Page -->
+  <section id="screen-loading" class="screen">
+    <div class="loading-top-track">
+      <div id="loading-stripe-bar" class="loading-stripe-bar"></div>
+    </div>
+    <div class="loading-center">
+      <p id="loading-status-text" class="loading-label">Loading...</p>
+    </div>
+    <footer class="brand-footer brand-serif">Sortirin.</footer>
+  </section>
+
+  <!-- SCREEN 3: Page 1 (Choose Source Folder + Permission Check) -->
+  <section id="screen-page1" class="screen wizard-screen">
+    <div class="wizard-card">
+      <p class="wizard-eyebrow">Hi, welcome to</p>
+      <h2 class="brand-serif wizard-title">Sortirin.</h2>
+
+      <div class="wizard-body">
+        <label class="field-label">Choose where folder you want to sort:</label>
+        <button id="btn-pick-folder" type="button" class="folder-picker-bar">
+          <span class="folder-picker-icon">📁</span>
+          <span id="page1-folder-text" class="folder-picker-text">Click to choose a folder...</span>
+        </button>
+        <div id="permission-badge" class="permission-badge hidden"></div>
+      </div>
+
+      <div class="wizard-footer">
+        <button id="btn-page1-next" type="button" class="btn-orange" disabled>Next &gt;</button>
+      </div>
+    </div>
+    <footer class="brand-footer brand-serif">Sortirin.</footer>
+  </section>
+
+  <!-- SCREEN 4: Page 2 / Page 3 (Select Destination Subfolders) -->
+  <section id="screen-page2" class="screen wizard-screen">
+    <div class="wizard-card">
+      <h2 class="brand-serif wizard-title">Sortirin.</h2>
+      <div class="wizard-subhead">
+        <h3>Select destination folders</h3>
+        <p>Choose which subfolders to include for sorting your photos.</p>
+      </div>
+
+      <div class="subfolder-toolbar">
+        <div class="toolbar-left">
+          <button id="btn-select-all" type="button" class="link-action">Select All</button>
+          <button id="btn-unselect-all" type="button" class="link-action">Unselect All</button>
+        </div>
+        <button id="btn-wizard-new-folder" type="button" class="link-action">+ Create New folder</button>
+      </div>
+
+      <div id="subfolder-list-container" class="subfolder-list">
+        <p id="subfolder-empty-msg" class="empty-msg">
+          No subfolders yet. Create a folder first to start sorting your photos.
+        </p>
+      </div>
+
+      <div class="wizard-footer wizard-footer-split">
+        <button id="btn-page2-back" type="button" class="btn-soft">&lt; Back</button>
+        <button id="btn-start-sorting" type="button" class="btn-orange" disabled>Sortirin Now</button>
+      </div>
+    </div>
+    <footer class="brand-footer brand-serif">Sortirin.</footer>
+  </section>
+
+  <!-- SCREEN 5: Workspace (Grid View & List View) -->
+  <section id="screen-workspace" class="screen workspace-screen">
+    <header class="ws-app-bar">
+      <span class="brand-serif ws-brand">Sortirin.</span>
+      <button id="update-pill" type="button" class="update-pill hidden" title="Click to view update details">Update Available</button>
+    </header>
+
+    <div class="ws-body">
+      <!-- Left Sidebar -->
+      <aside id="ws-sidebar" class="ws-sidebar">
+        <button id="btn-ws-change-folder" type="button" class="ws-folder-pill" title="Change Folder">
+          <img src="assets/icons/folder-icon.png" class="inline-folder-icon" alt="Folder" />
+          <span id="ws-folder-path" class="ws-folder-pill-text">C:\Users\Project\PICO\Foto...</span>
+        </button>
+
+        <div class="ws-controls-row">
+          <div class="sort-wrap">
+            <span class="sort-label">Sort By:</span>
+            <select id="sort-select" class="sort-select">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="name">Name (A-Z)</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button id="btn-view-grid" type="button" class="view-btn active">Grid</button>
+            <button id="btn-view-list" type="button" class="view-btn">List</button>
+          </div>
+        </div>
+
+        <div class="ws-tools-row">
+          <div class="filter-pills">
+            <button data-filter="ALL" class="mini-filter active">All</button>
+            <button data-filter="BLURRY" class="mini-filter">Blurry</button>
+            <button data-filter="DUPLICATE" class="mini-filter">Duplicates</button>
+          </div>
+          <button id="btn-analyze" type="button" class="mini-analyze-btn">Analyze</button>
+        </div>
+
+        <div class="ws-add-folder-row">
+          <button id="btn-ws-new-folder" type="button" class="link-action">+ Add New Folder...</button>
+        </div>
+
+        <div id="ws-folders-container" class="ws-folders-grid"></div>
+        <div id="ws-files-scroll" class="ws-files-scroll"><div id="ws-files-spacer" class="ws-files-spacer"><div id="ws-files-container" class="ws-files-grid"></div></div></div>
+
+        <div id="ws-sidebar-footer" class="ws-sidebar-footer">0 Folders | 0 Items</div>
+      </aside>
+
+      <div id="ws-resizer" class="ws-resizer" title="Drag to resize panel"></div>
+
+      <!-- Right Main Stage -->
+      <main class="ws-main">
+        <div class="ws-main-topbar">
+          <div class="ws-topbar-left">
+            <button id="btn-toggle-sidebar" type="button" class="sidebar-toggle-btn" title="Hide or show folder panel">
+              <span id="sidebar-toggle-icon">◀</span>
+              <span id="sidebar-toggle-label">Hide Panel</span>
+            </button>
+            <div class="zoom-controls">
+            <button id="btn-zoom-out" type="button" class="zoom-sign" title="Zoom Out">−</button>
+            <input id="zoom-slider" type="range" min="50" max="300" value="100" class="zoom-slider" />
+            <button id="btn-zoom-in" type="button" class="zoom-sign" title="Zoom In">+</button>
+            </div>
+            <div class="fit-toggle" role="group" aria-label="Photo fit mode">
+              <button id="btn-fit-contain" type="button" class="fit-btn active" title="Fit: show the whole photo">Fit</button>
+              <button id="btn-fit-cover" type="button" class="fit-btn" title="Fill: cover the whole stage">Fill</button>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <span id="ws-progress-text" class="progress-text">Sorted: 0/0 (Remaining 0)</span>
+            <div class="progress-track">
+              <div id="ws-progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <button id="btn-open-info" type="button" class="info-icon-btn" title="About, Updates, License &amp; Feedback" aria-label="App Info">
+              i
+              <span id="info-update-dot" class="update-dot hidden"></span>
+            </button>
+            <button id="btn-finish-sorting" type="button" class="finish-btn" title="Finish sorting and view summary">Finish</button>
+          </div>
+        </div>
+
+        <div class="ws-preview-card">
+          <div id="ws-toast" class="ws-toast hidden"></div>
+
+          <div id="preview-viewport" class="preview-viewport">
+            <div id="preview-transform-layer" class="preview-transform-layer">
+              <img id="preview-img" class="preview-img hidden" alt="Photo Preview" draggable="false" />
+              <div id="preview-placeholder" class="preview-placeholder"></div>
+            </div>
+            <div id="preview-quality-badges" class="preview-quality-badges"></div>
+          </div>
+
+          <div class="shortcut-strip">
+            <div class="shortcut-strip-left">
+              <span class="shortcut-heading">Keyboard Shortcut:</span>
+              <div id="shortcut-items" class="shortcut-items"></div>
+            </div>
+            <button id="btn-undo" type="button" class="undo-chip" disabled>
+              <span class="kbd-dark">ctrl + Z</span>
+              <span>Undo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ws-bottom-nav">
+          <button id="btn-prev-photo" type="button" class="btn-soft-nav">&lt; Back</button>
+          <span id="ws-photo-meta" class="ws-photo-meta">0 out of 0</span>
+          <button id="btn-next-photo" type="button" class="btn-orange-nav">Next &gt;</button>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: Ending / Session Summary Page -->
+  <section id="screen-ending" class="screen wizard-screen">
+    <div class="wizard-card ending-card">
+      <p class="wizard-eyebrow">Sorting session complete</p>
+      <h2 class="brand-serif wizard-title">Sortirin.</h2>
+
+      <div class="ending-summary-box">
+        <div class="ending-stat-row">
+          <div class="ending-stat">
+            <span id="ending-sorted-count" class="ending-stat-num">0</span>
+            <span class="ending-stat-label">Photos Sorted</span>
+          </div>
+          <div class="ending-stat">
+            <span id="ending-remaining-count" class="ending-stat-num">0</span>
+            <span class="ending-stat-label">Remaining</span>
+          </div>
+        </div>
+
+        <div id="ending-folder-breakdown" class="ending-breakdown"></div>
+      </div>
+
+      <div class="wizard-footer ending-actions">
+        <button id="btn-ending-resume" type="button" class="btn-soft">Back to Workspace</button>
+        <button id="btn-ending-new-folder" type="button" class="btn-soft">New Folder</button>
+        <button id="btn-ending-exit" type="button" class="btn-orange">Exit Sortirin</button>
+      </div>
+    </div>
+    <footer class="brand-footer brand-serif">Sortirin.</footer>
+  </section>
+
+  <!-- In-Page Modal: Confirm Exit / Close Window -->
+  <div id="modal-confirm-close" class="modal-backdrop hidden">
+    <div class="modal-card analyze-confirm-card">
+      <h3 class="modal-title">Close Sortirin?</h3>
+      <p id="close-confirm-desc" class="confirm-desc">
+        All photos you already moved are safely saved in their folders, but closing now will clear your Undo history.
+      </p>
+      <div class="modal-actions">
+        <button id="btn-close-cancel" type="button" class="btn-soft">Keep Sorting</button>
+        <button id="btn-close-finish" type="button" class="btn-soft">View Summary</button>
+        <button id="btn-close-confirm" type="button" class="btn-orange">Close App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Modal: About, Updates, License & Feedback -->
+  <div id="modal-app-info" class="modal-backdrop hidden">
+    <div class="modal-card info-modal-card">
+      <div class="info-header">
+        <div>
+          <h3 class="brand-serif info-brand">Sortirin.</h3>
+          <p class="info-sub">Version 1.0.0 • Created by Evan</p>
+        </div>
+        <button id="btn-info-close" type="button" class="info-close-x" aria-label="Close">✕</button>
+      </div>
+
+      <div class="info-tabs" role="tablist">
+        <button type="button" class="info-tab active" data-info-tab="overview">About &amp; Updates</button>
+        <button type="button" class="info-tab" data-info-tab="license">License</button>
+        <button type="button" class="info-tab" data-info-tab="deps">Dependencies</button>
+        <button type="button" class="info-tab" data-info-tab="feedback">Feedback</button>
+      </div>
+
+      <div id="info-pane-overview" class="info-pane">
+        <p class="confirm-desc">Fast, lightweight offline photo organizer built with Tauri &amp; Rust.</p>
+        <div class="confirm-metrics-box">
+          <div class="confirm-metric-row">
+            <span>Installed Version</span>
+            <strong>v1.0.0</strong>
+          </div>
+          <div class="confirm-metric-row">
+            <span>Update Status</span>
+            <strong id="info-update-status">Up to date</strong>
+          </div>
+        </div>
+        <div id="update-release-notes-box" class="update-release-box hidden">
+          <div class="update-release-header">
+            <strong id="update-release-title">Sortirin v1.1.0 is Available</strong>
+            <span id="update-release-tag" class="update-pill-badge">New</span>
+          </div>
+          <p id="update-release-notes" class="update-release-notes"></p>
+          <p class="update-install-tip">
+            Tip: After downloading, close Sortirin. before running the new installer so it updates cleanly.
+          </p>
+          <button id="btn-info-download-update" type="button" class="btn-orange" style="margin-top:8px; width:100%;">
+            Download Update
+          </button>
+        </div>
+        <div class="info-quick-actions">
+          <button id="btn-info-check-update" type="button" class="btn-soft">
+            Check for Updates
+            <span id="update-btn-badge" class="update-pill-badge hidden">New</span>
+          </button>
+          <button id="btn-open-guide" type="button" class="btn-orange">Open Interactive Guide</button>
+        </div>
+      </div>
+
+      <div id="info-pane-license" class="info-pane hidden">
+        <pre class="info-license-box">Sortirin. — Copyright (c) 2026 Evan. All rights reserved.
+Licensed under Mozilla Public License 2.0 (MPL-2.0).
+
+• Free to use, copy, modify, and distribute under MPL-2.0.
+• Modified versions must retain this copyright notice and clearly state that they are modified from Evan's original Sortirin.
+• Provided "AS IS" without warranty; always keep backups of important photos.</pre>
+      </div>
+
+      <div id="info-pane-deps" class="info-pane hidden">
+        <div class="confirm-metrics-box">
+          <div class="confirm-metric-row"><span>Runtime Engine</span><strong>Tauri v2 + WebView2</strong></div>
+          <div class="confirm-metric-row"><span>Parallel Processing</span><strong>Rayon (Rust)</strong></div>
+          <div class="confirm-metric-row"><span>Image Decoding</span><strong>image crate (0.25)</strong></div>
+          <div class="confirm-metric-row"><span>Native Dialogs</span><strong>tauri-plugin-dialog</strong></div>
+        </div>
+      </div>
+
+      <div id="info-pane-feedback" class="info-pane hidden">
+        <p class="confirm-desc">
+          Found a bug, crash, or have a feature idea? Open our feedback form to describe it and attach screenshots—your diagnostic log is copied automatically.
+        </p>
+        <div class="info-quick-actions">
+          <button id="btn-copy-diag" type="button" class="btn-soft">Copy Crash &amp; System Log</button>
+          <button id="btn-send-feedback" type="button" class="btn-orange">Open Feedback Form</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Modal: Startup Update Available Notification -->
+  <div id="modal-update-available" class="modal-backdrop hidden">
+    <div class="modal-card analyze-confirm-card">
+      <div class="update-modal-eyebrow">NEW UPDATE AVAILABLE</div>
+      <h3 id="update-popup-title" class="modal-title">Sortirin v1.1.0 is Available</h3>
+      <p id="update-popup-notes" class="update-release-notes"></p>
+      <p class="update-install-tip">
+        Tip: After downloading, close Sortirin. before running the new installer so it updates cleanly.
+      </p>
+      <label class="guide-dont-show" style="margin-top: 2px;">
+        <input id="chk-skip-update-popup" type="checkbox" />
+        <span>Don't show this update popup again</span>
+      </label>
+      <div class="modal-actions">
+        <button id="btn-update-later" type="button" class="btn-soft">Later</button>
+        <button id="btn-update-now" type="button" class="btn-orange">Update Now</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- In-Page Modal: Create New Folder -->
+  <div id="modal-new-folder" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">Create New Folder</h3>
+      <input id="input-new-folder" type="text" class="modal-input" placeholder="e.g., Hospitality" />
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" type="button" class="btn-soft">Cancel</button>
+        <button id="btn-modal-confirm" type="button" class="btn-orange">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Modal: Confirm Photo Analysis (Time & RAM Estimate) -->
+  <div id="modal-confirm-analyze" class="modal-backdrop hidden">
+    <div class="modal-card analyze-confirm-card">
+      <h3 class="modal-title">Analyze Photos for Blur &amp; Duplicates?</h3>
+      <p id="analyze-confirm-desc" class="confirm-desc">
+        This scans all remaining photos in your folder to detect blurry shots and duplicate groups.
+      </p>
+      <div class="confirm-metrics-box">
+        <div class="confirm-metric-row">
+          <span>Photos to scan</span>
+          <strong id="analyze-est-count">0 photos</strong>
+        </div>
+        <div class="confirm-metric-row">
+          <span>Estimated time</span>
+          <strong id="analyze-est-time">~1 min</strong>
+        </div>
+        <div class="confirm-metric-row">
+          <span>Memory (RAM) usage</span>
+          <strong id="analyze-est-ram">Moderate (~150–350 MB)</strong>
+        </div>
+      </div>
+      <div id="analyze-ram-warning" class="confirm-warning-box">
+        Tip: Analyzing a large folder temporarily increases CPU &amp; RAM usage. You can still sort photos manually without running analysis.
+      </div>
+      <div class="modal-actions">
+        <button id="btn-analyze-cancel" type="button" class="btn-soft">Cancel</button>
+        <button id="btn-analyze-proceed" type="button" class="btn-orange">Start Analyze</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Spotlight Tutorial / Guide Overlay -->
+  <div id="guide-overlay" class="guide-overlay hidden">
+    <div id="guide-dim" class="guide-dim"></div>
+    <div id="guide-outlines"></div>
+    <div id="guide-tooltip" class="guide-tooltip">
+      <div class="guide-step-header">
+        <span id="guide-step-badge" class="guide-step-badge">Step 1 of 6</span>
+        <button id="btn-guide-skip" type="button" class="guide-skip-btn">Skip Guide</button>
+      </div>
+      <h4 id="guide-title" class="guide-title">Folder &amp; File Panel</h4>
+      <p id="guide-body" class="guide-body">Description here</p>
+      <div class="guide-footer">
+        <label class="guide-dont-show">
+          <input id="chk-guide-dont-show" type="checkbox" />
+          <span>Don't show automatically</span>
+        </label>
+        <div class="guide-nav-btns">
+          <button id="btn-guide-prev" type="button" class="btn-soft guide-btn">Back</button>
+          <button id="btn-guide-next" type="button" class="btn-orange guide-btn">Next &gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Modal: Processing Photos Progress -->
+  <div id="modal-processing" class="modal-backdrop hidden">
+    <div class="modal-card processing-card">
+      <h3 id="processing-title" class="modal-title">Processing Photos...</h3>
+      <p id="processing-subtitle" class="processing-subtitle">Preparing photos, please wait...</p>
+      <div id="processing-file" class="processing-file">Preparing...</div>
+      <div class="processing-stripe-track">
+        <div id="processing-stripe-bar" class="loading-stripe-bar" style="width: 0%;"></div>
+      </div>
+      <div id="processing-counter" class="processing-counter">0 / 0 (0%)</div>
+      <div id="processing-time" class="processing-time">Elapsed 0:00 • ETA calculating...</div>
+    </div>
+  </div>
+
+  <script src="scripts/tauri-bridge.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
